@@ -90,8 +90,10 @@ git_diff_commit(){
             no_changes="false"
             basename="${added_filename##*/}"
             git add "$filename"
-            diff="$(git diff --color=always -- "$added_filename"
-                    git diff --cached --color=always -- "$added_filename")"
+            # prevents missing some changes which are already staged,
+            # gives us a single complete changeset that will be committed
+            git reset -q -- "$added_filename"
+            diff="$(git diff --color=always -- "$added_filename")"
             echo "$diff" | less -FR
             echo
             # read doesn't print when using a redirect so have to print ourself
@@ -114,10 +116,10 @@ git_diff_commit(){
             is_blank "$changed_filename" && continue
             no_changes="false"
             basename="${changed_filename##*/}"
-            diff="$(
-                git diff --color=always -- "$changed_filename"
-                git diff --color=always --cached -- "$changed_filename"
-            )"
+            # prevents missing some changes which are already staged,
+            # gives us a single complete changeset that will be committed
+            git reset -q -- "$changed_filename"
+            diff="$(git diff --color=always -- "$changed_filename")"
             if [ -z "$diff" ]; then
                 continue
             fi
